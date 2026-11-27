@@ -2,6 +2,24 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Better Radio: Render Media Kit",
+      "type": "process",
+      "command": "node",
+      "args": ["tools/media-kit/cli.mjs", "render", "--all"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Better Radio: Verify Media Kit",
+      "type": "process",
+      "command": "node",
+      "args": ["tools/media-kit/verify.mjs"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
       "label": "Better Radio: Build All",
       "type": "process",
       "command": "${workspaceFolder}\\gradlew.bat",

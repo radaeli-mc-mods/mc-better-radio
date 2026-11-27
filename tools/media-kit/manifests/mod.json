@@ -1,0 +1,74 @@
+{
+  "outputDir": "../../../docs/gallery/media-kit",
+  "sections": {
+    "logo": {
+      "layout": "hero",
+      "eyebrow": "Your personal music player",
+      "title": "Better Radio",
+      "description": "Minecraft's soundtrack, [accent]on your terms[/accent]. Choose what to hear, save your favorites and keep the music with you while you play.",
+      "image": "../../../docs/gallery/logo.png",
+      "alt": "Better Radio logo"
+    },
+    "listening": {
+      "layout": "alternating",
+      "eyebrow": "Press F6 and press play",
+      "title": "Set the soundtrack",
+      "entries": [
+        {
+          "id": "free-flow",
+          "title": "Take control of your music",
+          "description": "**Pause, resume or skip** without leaving your world. Pick a track yourself or let the music find you.",
+          "bullets": [
+            "Free flow favors music associated with your biome.",
+            "Choose the silence between tracks in Settings."
+          ],
+          "image": "../../../docs/gallery/0.3.0/en/01-player-queue.png",
+          "alt": "Better Radio player showing playback controls and the upcoming queue",
+          "pixelated": true
+        },
+        {
+          "id": "playlist",
+          "title": "Make your own mix",
+          "description": "Save your favorites in a personal **Playlist** that repeats as you play.",
+          "bullets": [
+            "Shuffle the upcoming playlist for a different order.",
+            "Switch between your playlist and Free flow."
+          ],
+          "image": "../../../docs/gallery/0.3.0/en/02-playlist.png",
+          "alt": "Better Radio Playlist tab with saved music tracks",
+          "pixelated": true
+        }
+      ]
+    },
+    "discovery": {
+      "layout": "alternating",
+      "eyebrow": "Find it. Save it. Hear it again.",
+      "title": "Keep the tracks you love",
+      "entries": [
+        {
+          "id": "library",
+          "title": "Browse your library",
+          "description": "Search background music and discs by **title or artist**, then add tracks to your playlist.",
+          "bullets": [
+            "Music from compatible mods can appear here too."
+          ],
+          "image": "../../../docs/gallery/0.3.0/en/03-music-library.png",
+          "alt": "Better Radio Library tab with search and buttons to save music",
+          "pixelated": true
+        },
+        {
+          "id": "history",
+          "title": "Found a new favorite?",
+          "description": "Your listening **History** keeps the tracks you've heard during the session within reach.",
+          "bullets": [
+            "Play a track now or add it to the queue.",
+            "Save it to your playlist for another day."
+          ],
+          "image": "../../../docs/gallery/0.3.0/en/04-listening-history.png",
+          "alt": "Better Radio History tab with recently played tracks and playback actions",
+          "pixelated": true
+        }
+      ]
+    }
+  }
+}
