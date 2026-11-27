@@ -1,15 +1,15 @@
 # Progresso de reprodução
 
-O Player mostra `posição atual / duração total` e uma barra discreta abaixo do nome da faixa. O contador acompanha o canal real de áudio, inclusive pausa, retomada, suspensão por outras telas e mudanças de pitch. Ao trocar de faixa, o progresso começa novamente em zero.
+O visor de reprodução mostra a posição à esquerda, a duração à direita e uma barra informativa entre os tempos. Ele permanece visível em todas as abas. O contador acompanha o canal real de áudio, inclusive pausa, retomada, suspensão por outras telas e mudanças de pitch. Ao trocar de faixa, o progresso começa novamente em zero.
 
 ## Custo e atualização
 
-- A tela consulta o progresso no máximo quatro vezes por segundo, apenas na aba Player, sem modal aberto. A renderização usa valores já calculados e não reconstrói listas, inputs ou layout a cada atualização.
+- A tela consulta o progresso no máximo quatro vezes por segundo, enquanto o player está aberto e sem modal sobreposto. A renderização usa valores já calculados e não reconstrói listas, inputs ou layout a cada atualização.
 - As consultas OpenAL acontecem na thread de áudio. Quando o Player deixa de ficar visível, as consultas de posição param após uma janela de até 500 ms.
 - Apenas os canais do Better Radio acompanham os buffers removidos do streaming. Uma consulta ao tamanho de cada buffer removido preserva o tempo acumulado mesmo quando a tela está fechada, permitindo reabri-la na posição correta. Outros sons não fazem essas consultas extras.
 - A duração é solicitada somente ao mostrar o Player. A leitura ocorre na pool de I/O, examina os metadados Ogg/Vorbis e pula os dados comprimidos, sem decodificar PCM nem carregar a música inteira em memória.
 - O cache armazena até 64 durações, incluindo resultados indisponíveis, e é limpo ao recarregar os recursos. A duração de um recurso substituído por um resource pack é recalculada.
-- O texto do contador é refeito apenas quando muda o segundo exibido ou a duração. Enquanto a duração carrega ou não pode ser determinada, ambos os tempos aparecem como `--:-- / --:--`.
+- O texto do contador é refeito apenas quando muda o segundo exibido ou a duração. Enquanto a duração carrega ou não pode ser determinada, os dois lados da barra mostram `--:--`.
 
 Há um pequeno custo de acompanhamento e I/O em segundo plano; impacto de desempenho em jogo ainda precisa de medição. Compilação não comprova aparência, injeção dos Mixins ou comportamento em execução.
 

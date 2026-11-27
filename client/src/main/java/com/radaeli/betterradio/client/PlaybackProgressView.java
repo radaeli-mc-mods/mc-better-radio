@@ -4,7 +4,6 @@ import com.radaeli.ruilib.ui.Bounds;
 import com.radaeli.ruilib.ui.ProgressBar;
 import com.radaeli.ruilib.ui.UiContainer;
 import com.radaeli.ruilib.ui.UiContext;
-import com.radaeli.ruilib.ui.UiPaint;
 import com.radaeli.ruilib.ui.UiSize;
 import com.radaeli.ruilib.ui.UiText;
 import com.radaeli.ruilib.ui.UiTheme;
@@ -13,13 +12,24 @@ import net.minecraft.client.gui.Font;
 /** Updates independently of the screen's lists, selection and layout. Rendering only draws cached data. */
 final class PlaybackProgressView extends UiContainer {
     private final PlayerUiAccess access;
-    private final ProgressBar bar = add(new ProgressBar(0, 1, 0).setBarHeight(3));
+    private final ProgressBar bar = add(new ProgressBar(0, 1, 0).setBarHeight(6));
     private long nextUpdateNanos;
     private long displayedPosition = -1;
     private long displayedDuration = -2;
-    private String time = "--:-- / --:--";
+    private String position = "--:--";
+    private String duration = "--:--";
+    private Font lastFont;
+    private UiTheme lastTheme;
 
     PlaybackProgressView(PlayerUiAccess access) { this.access = access; }
+
+    void reset() {
+        displayedPosition = -1;
+        displayedDuration = -2;
+        position = duration = "--:--";
+        bar.setValue(0);
+        if (lastFont != null) layoutChildren(lastFont, lastTheme);
+    }
 
     void update() {
         long now = System.nanoTime();
@@ -33,8 +43,9 @@ final class PlaybackProgressView extends UiContainer {
         if (positionSeconds != displayedPosition || durationSeconds != displayedDuration) {
             displayedPosition = positionSeconds;
             displayedDuration = durationSeconds;
-            time = durationSeconds >= 0 ? formatTime(positionSeconds) + " / " + formatTime(durationSeconds)
-                    : "--:-- / --:--";
+            position = durationSeconds >= 0 ? formatTime(positionSeconds) : "--:--";
+            this.duration = durationSeconds >= 0 ? formatTime(durationSeconds) : "--:--";
+            if (lastFont != null) layoutChildren(lastFont, lastTheme);
         }
     }
 
@@ -46,17 +57,25 @@ final class PlaybackProgressView extends UiContainer {
 
     @Override
     protected UiSize measureIntrinsic(Font font, UiTheme theme, int maxWidth, int maxHeight) {
-        return new UiSize(Math.min(220, maxWidth), Math.min(UiText.height(font, theme) + 7, maxHeight));
+        return new UiSize(Math.min(180, maxWidth), Math.min(10, maxHeight));
     }
 
     @Override
     protected void layoutChildren(Font font, UiTheme theme) {
-        bar.layout(font, theme, new Bounds(bounds().x(), bounds().bottom() - 3, bounds().width(), 3));
+        lastFont = font;
+        lastTheme = theme;
+        int left = Math.max(UiText.width(font, position, theme), UiText.width(font, "--:--", theme)) + 6;
+        int right = Math.max(UiText.width(font, duration, theme), UiText.width(font, "--:--", theme)) + 6;
+        bar.layout(font, theme, new Bounds(bounds().x() + left, bounds().y() + 1,
+                Math.max(0, bounds().width() - left - right), 6));
     }
 
     @Override
     public void render(UiContext context) {
-        UiPaint.textCentered(context, time, bounds().centerX(), bounds().y(), context.theme().palette().mutedText());
+        if (bounds().width() <= 0 || bounds().height() <= 0) return;
+        UiText.draw(context, position, bounds().x(), bounds().y(), context.theme().palette().mutedText());
+        UiText.draw(context, duration, bounds().right() - UiText.width(context, duration), bounds().y(),
+                context.theme().palette().mutedText());
         bar.render(context);
     }
 }

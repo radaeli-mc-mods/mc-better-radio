@@ -101,8 +101,6 @@ public final class MusicClientForge {
     private static final MusicAutoplayScheduler AUTOPLAY = new MusicAutoplayScheduler();
     private static String idleStateKey = "nothing_playing";
     private static final ToastHost TOAST_HOST = new ToastHost();
-    private static UiTheme sourceTheme;
-    private static UiTheme squareTheme;
     private static final PlayerUiAccess UI_ACCESS = new PlayerUiAccess() {
         public boolean inWorld() { return MusicClientForge.inWorld(); }
         public UiTheme theme() { return MusicClientForge.playerTheme(); }
@@ -112,6 +110,13 @@ public final class MusicClientForge {
         public long revision() { return session.revision(); }
         public String idleStateKey() { return MusicClientForge.idleStateKey(); }
         public Component trackName(MusicTrack track) { return trackLabel(track); }
+        public net.minecraft.world.item.ItemStack trackIcon(MusicTrack track) {
+            return track.sourceIds().stream().filter(id -> id.startsWith("record:")).sorted()
+                    .map(id -> ResourceLocation.tryParse(id.substring(7))).filter(java.util.Objects::nonNull)
+                    .map(ForgeRegistries.ITEMS::getValue).filter(java.util.Objects::nonNull)
+                    .map(net.minecraft.world.item.ItemStack::new).findFirst()
+                    .orElse(net.minecraft.world.item.ItemStack.EMPTY);
+        }
         public Component toastMessage(Component message) { return MusicClientForge.toastMessage(message); }
         public Progress playbackProgress() { return new ForgeMusicPlatform(Minecraft.getInstance()).playbackProgress(); }
         public void playPrevious() { MusicClientForge.playPrevious(); }
@@ -415,18 +420,7 @@ public final class MusicClientForge {
         return session.isPlaybackPaused() ? "nothing_playing" : idleStateKey;
     }
 
-    static UiTheme playerTheme() {
-        UiTheme current = UiThemes.globalTheme();
-        if (current != sourceTheme) {
-            UiTokens tokens = current.tokens();
-            UiTokens square = new UiTokens(tokens.panelPadding(), tokens.cardPadding(), tokens.smallGap(),
-                    tokens.mediumGap(), tokens.largeGap(), tokens.buttonPadding(), tokens.buttonMinimumWidth(),
-                    tokens.buttonMinimumHeight(), tokens.typography(), new UiRadii(0, 0, 0, 0), tokens.motion());
-            sourceTheme = current;
-            squareTheme = new UiTheme(current.palette(), square);
-        }
-        return squareTheme;
-    }
+    static UiTheme playerTheme() { return UiTheme.WORKSHOP; }
 
     static boolean handleScreenKey(int keyCode, int scanCode) {
         if (OPEN_PLAYER_KEY.matches(keyCode, scanCode)) Minecraft.getInstance().setScreen(null);

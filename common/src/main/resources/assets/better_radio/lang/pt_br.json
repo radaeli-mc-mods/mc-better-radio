@@ -84,5 +84,17 @@
   "better_radio.player.empty_catalog": "Nenhuma música disponível ainda.",
   "better_radio.player.add": "Adicionar à playlist",
   "better_radio.player.already_added": "Já está na sua playlist",
-  "better_radio.player.save_error": "Não foi possível salvar as configurações do player. As alterações ficam nesta sessão."
+  "better_radio.player.save_error": "Não foi possível salvar as configurações do player. As alterações ficam nesta sessão.",
+  "better_radio.player.queue": "Fila",
+  "better_radio.player.library": "Biblioteca",
+  "better_radio.player.mode": "Modo:",
+  "better_radio.player.now_playing": "Tocando agora",
+  "better_radio.player.paused": "Pausado",
+  "better_radio.player.unavailable": "Indisponível",
+  "better_radio.player.resume_to_change": "Retome a reprodução para usar esta ação.",
+  "better_radio.player.no_previous": "Nenhuma música anterior ainda.",
+  "better_radio.player.saved_count": "%s salvas",
+  "better_radio.player.saved": "Salva: %s",
+  "better_radio.player.removed": "Removida: %s",
+  "better_radio.player.enqueued": "Na fila: %s"
 }

@@ -61,8 +61,6 @@ public final class MusicClientNeoForge {
     private static WeakReference<ClientLevel> activeLevel = new WeakReference<>(null);
     private static final PlaybackToast PLAYBACK_TOAST = new PlaybackToast();
     private static final ToastHost TOAST_HOST = new ToastHost();
-    private static UiTheme sourceToastTheme;
-    private static UiTheme toastTheme;
     private static final MusicAutoplayScheduler AUTOPLAY = new MusicAutoplayScheduler();
     private static String idleStateKey = "nothing_playing";
     private static final PlayerUiAccess UI_ACCESS = new PlayerUiAccess() {
@@ -74,6 +72,16 @@ public final class MusicClientNeoForge {
         public long revision() { return MusicClientNeoForge.revision(); }
         public String idleStateKey() { return MusicClientNeoForge.idleStateKey(); }
         public Component trackName(MusicTrack track) { return MusicClientNeoForge.trackName(track); }
+        public net.minecraft.world.item.ItemStack trackIcon(MusicTrack track) {
+            var level = Minecraft.getInstance().level;
+            if (level == null || !isDisc(track)) return net.minecraft.world.item.ItemStack.EMPTY;
+            return net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
+                    .map(net.minecraft.world.item.ItemStack::new)
+                    .filter(stack -> JukeboxSong.fromStack(level.registryAccess(), stack)
+                            .flatMap(net.minecraft.core.Holder::unwrapKey)
+                            .map(key -> track.sourceIds().contains("jukebox:" + key.location())).orElse(false))
+                    .findFirst().orElse(net.minecraft.world.item.ItemStack.EMPTY);
+        }
         public Component toastMessage(Component message) { return MusicClientNeoForge.toastMessage(message); }
         public Progress playbackProgress() {
             var progress = NeoForgeMusicPlatform.playbackProgress(Minecraft.getInstance());
@@ -165,19 +173,7 @@ public final class MusicClientNeoForge {
         return minecraft.player != null && minecraft.level != null;
     }
 
-    static UiTheme playerTheme() {
-        UiTheme current = UiThemes.globalTheme();
-        if (current != sourceToastTheme) {
-            UiTokens tokens = current.tokens();
-            UiTokens square = new UiTokens(tokens.panelPadding(), tokens.cardPadding(),
-                    tokens.smallGap(), tokens.mediumGap(), tokens.largeGap(), tokens.buttonPadding(),
-                    tokens.buttonMinimumWidth(), tokens.buttonMinimumHeight(), tokens.typography(),
-                    new UiRadii(0, 0, 0, 0), tokens.motion());
-            sourceToastTheme = current;
-            toastTheme = new UiTheme(current.palette(), square);
-        }
-        return toastTheme;
-    }
+    static UiTheme playerTheme() { return UiTheme.WORKSHOP; }
 
     private static NeoForgeMusicPlatform platform() {
         return new NeoForgeMusicPlatform(Minecraft.getInstance());

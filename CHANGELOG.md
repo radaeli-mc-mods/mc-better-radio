@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0] - 2026-11-27
+
+### Added
+
+- Added confirmations when saving, queueing and removing tracks.
+
+### Changed
+
+- Redesigned the player with the Workshop theme, persistent playback controls and five side tabs.
+- Moved the searchable music library into its own player tab.
+- Updated track details with separate titles and artist or category labels, plus native disc thumbnails.
+- Requires R-UI Lib 0.11.0 or newer.
+
+### Fixed
+
+- Fixed keyboard focus after actions that remove or replace a track row.
+- Prevented playback shortcuts from interrupting text entry in the library search.
+
 ## [0.2.0] - 2026-10-14
 
 ### Added

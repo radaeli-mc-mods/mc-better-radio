@@ -84,5 +84,17 @@
   "better_radio.player.empty_catalog": "No music is available yet.",
   "better_radio.player.add": "Add to playlist",
   "better_radio.player.already_added": "Already in your playlist",
-  "better_radio.player.save_error": "Could not save your player settings. Changes are kept for this session."
+  "better_radio.player.save_error": "Could not save your player settings. Changes are kept for this session.",
+  "better_radio.player.queue": "Queue",
+  "better_radio.player.library": "Library",
+  "better_radio.player.mode": "Mode:",
+  "better_radio.player.now_playing": "Now playing",
+  "better_radio.player.paused": "Paused",
+  "better_radio.player.unavailable": "Unavailable",
+  "better_radio.player.resume_to_change": "Resume playback to use this action.",
+  "better_radio.player.no_previous": "No previous track yet.",
+  "better_radio.player.saved_count": "%s saved",
+  "better_radio.player.saved": "Saved: %s",
+  "better_radio.player.removed": "Removed: %s",
+  "better_radio.player.enqueued": "Queued: %s"
 }

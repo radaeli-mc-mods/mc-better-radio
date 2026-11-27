@@ -10,6 +10,19 @@ public final class MusicTrackNames {
 
     private MusicTrackNames() { }
 
+    /** Disc descriptions commonly use "Artist - Title"; never infer an artist from an audio path. */
+    public record DiscName(String title, String artist) { }
+
+    public static DiscName discName(String description) {
+        int separator = description.indexOf(" - ");
+        if (separator <= 0 || separator + 3 >= description.length()) {
+            return new DiscName(description, "");
+        }
+        String artist = description.substring(0, separator).strip();
+        String title = description.substring(separator + 3).strip();
+        return artist.isEmpty() || title.isEmpty() ? new DiscName(description, "") : new DiscName(title, artist);
+    }
+
     public static String backgroundTitle(MusicTrack track) {
         String id = track.id();
         int pathStart = id.indexOf(':') + 1;

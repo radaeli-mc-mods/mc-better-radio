@@ -29,6 +29,10 @@ sourceSets {
         java.srcDir('../common/src/main/java')
         java.srcDir('../client/src/main/java')
         resources.srcDir('../common/src/main/resources')
+        if (project.hasProperty('uiValidation')) {
+            java.srcDir('../client/src/validation/java')
+            java.srcDir('src/validation/java')
+        }
     }
     test { java.srcDir('../client/src/test/java') }
 }
@@ -44,9 +48,10 @@ minecraft {
 
     runs {
         client {
-            workingDirectory project.file('runs/client')
+            workingDirectory project.file(project.hasProperty('uiValidation') ? 'runs/ui-validation' : 'runs/client')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
+            if (project.hasProperty('uiValidation')) property 'better_radio.uiValidation', 'true'
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -107,6 +112,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
+    exclude('com/radaeli/betterradio/validation/**')
     finalizedBy 'reobfJar'
     manifest {
         attributes('MixinConfigs': 'better_radio.forge.mixins.json')

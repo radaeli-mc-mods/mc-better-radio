@@ -29,8 +29,8 @@ Minecraft's background music and discs can be hard to control while you're playi
 <p align="center" style="background-color: #F4ECD0; text-align: center;"><img src="https://raw.githubusercontent.com/radaelilucca/mc-better-radio/main/docs/gallery/section-titles/how-do-i-use-it.png" alt="HOW DO I USE IT?" width="371"></p>
 
 1. Press **F6** to open Better Radio. The key can be changed in **Options → Controls → Key Binds → Better Radio**.
-2. Use **Player**, **History**, **Playlist**, and **Settings** to choose music and control playback.
-3. Press **F7** for the previous track, **F8** to play or pause, and **F9** for the next track. These shortcuts also work while the player is open.
+2. Use the side tabs **Queue**, **Playlist**, **Library**, **History**, and **Settings** to choose music and control playback.
+3. Press **F7** for the previous track, **F8** to play the next track, and **F9** to pause or resume. These shortcuts also work while the player is open.
 4. Adjust playback volume with the **Music** slider in **Music & Sounds**.
 
 > **Heads up:** Better Radio controls gameplay background music and music discs. Menu and credits music remain under Minecraft's control.
@@ -56,7 +56,7 @@ Better Radio is a client-side mod. Install it and **R-UI Lib** on each client th
 
 - **Minecraft 1.20.1** with **Forge 47.4.20**
 - **Minecraft 1.21.1** with **NeoForge 21.1.236**
-- **R-UI Lib 0.5.0** or newer, required on the client
+- **R-UI Lib 0.11.0** or newer, required on the client
 
 ---
 

@@ -9,6 +9,6 @@ build/
 .vscode/*.log
 # Keep the exact R-UI versions used by each loader available for independent builds.
 /forge/libs/r-ui-lib-forge-*.jar
-!/forge/libs/r-ui-lib-forge-0.5.0.jar
+!/forge/libs/r-ui-lib-forge-0.11.0.jar
 /neoforge/libs/r-ui-lib-neoforge-*.jar
-!/neoforge/libs/r-ui-lib-neoforge-0.5.0.jar
+!/neoforge/libs/r-ui-lib-neoforge-0.11.0.jar
