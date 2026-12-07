@@ -227,6 +227,26 @@ public class PlayerSessionTest {
         assertEquals(A, player.playNext(audio).orElseThrow());
     }
 
+    @Test
+    public void maintainPausedPlaybackRestoresTrackAlreadyPausedAndResumesCleanly() {
+        PlayerSession.SavedState saved = new PlayerSession.SavedState(
+                List.of(), false, PlayerSession.Mode.FREE_FLOW, MusicFrequency.BALANCED,
+                MusicSelector.DEFAULT_BIOME_BIAS_PERCENT, StartupMode.LAST_USED, MusicFrequency.NON_STOP, A);
+        PlayerSession player = new PlayerSession(new Random(42), saved);
+        Platform audio = new Platform();
+
+        player.maintainPausedPlayback(audio);
+        assertEquals(Optional.of(A), audio.currentTrack());
+        assertTrue(audio.paused);
+        assertTrue(audio.started.isEmpty());
+        assertEquals(List.of(A), audio.startedPaused);
+
+        assertTrue(player.togglePause(audio));
+        assertFalse(audio.paused);
+        assertFalse(player.isPlaybackPaused());
+        assertEquals(1, audio.resumeCalls);
+    }
+
     private static List<MusicTrack> upcoming(PlayerSession player, Platform platform) {
         return player.snapshot(platform).upcoming().stream().map(PlayerSession.QueueEntry::track).toList();
     }
@@ -235,12 +255,15 @@ public class PlayerSessionTest {
         private List<MusicTrack> catalog = List.of(A, B, C, D);
         private MusicTrack current;
         private boolean paused;
+        private int resumeCalls;
         private final List<MusicTrack> started = new ArrayList<>();
+        private final List<MusicTrack> startedPaused = new ArrayList<>();
         public List<MusicTrack> eligibleTracks() { return catalog; }
         public Optional<MusicTrack> currentTrack() { return Optional.ofNullable(current); }
         public void stopCurrentTrack() { current = null; paused = false; }
-        public void startTrack(MusicTrack track) { current = track; started.add(track); }
+        public void startTrack(MusicTrack track) { current = track; paused = false; started.add(track); }
+        public void startPausedTrack(MusicTrack track) { current = track; paused = true; startedPaused.add(track); }
         public boolean pauseCurrentTrack() { paused = true; return true; }
-        public boolean resumeCurrentTrack() { paused = false; return true; }
+        public boolean resumeCurrentTrack() { paused = false; resumeCalls++; return true; }
     }
 }

@@ -180,7 +180,7 @@ public final class MusicController {
         if (pausedRestoreRequested && --pausedRestoreCooldown > 0) return;
         platform.eligibleTracks().stream().filter(track -> track.id().equals(pausedTrackId)).findFirst()
                 .ifPresent(track -> {
-                    platform.startTrack(track);
+                    platform.startPausedTrack(track);
                     pausedRestoreRequested = true;
                     pausedRestoreCooldown = 20;
                 });

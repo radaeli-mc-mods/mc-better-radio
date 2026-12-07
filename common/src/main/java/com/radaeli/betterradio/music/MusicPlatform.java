@@ -18,6 +18,11 @@ public interface MusicPlatform {
 
     void startTrack(MusicTrack track);
 
+    default void startPausedTrack(MusicTrack track) {
+        startTrack(track);
+        pauseCurrentTrack();
+    }
+
     boolean pauseCurrentTrack();
 
     boolean resumeCurrentTrack();
