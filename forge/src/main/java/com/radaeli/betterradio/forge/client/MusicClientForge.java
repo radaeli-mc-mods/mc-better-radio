@@ -8,10 +8,11 @@ import com.radaeli.betterradio.client.PlayerSettingsStore;
 import com.radaeli.betterradio.client.PlayerUiAccess;
 import com.radaeli.betterradio.client.AudioPlaybackProgress;
 import com.radaeli.betterradio.client.RadioAudioChannel;
+import com.radaeli.betterradio.client.RadioChannelPause;
+import com.radaeli.betterradio.client.RadioSoundInstance;
 import com.radaeli.betterradio.client.TrackDurationCache;
 import com.radaeli.betterradio.music.MusicFrequency;
 import com.radaeli.betterradio.music.MusicAutoplayScheduler;
-import com.radaeli.betterradio.music.MusicChannelPauseBridge;
 import com.radaeli.betterradio.music.MusicPlatform;
 import com.radaeli.betterradio.music.PlaybackToast;
 import com.radaeli.betterradio.music.MusicTrack;
@@ -391,11 +392,11 @@ public final class MusicClientForge {
         }
         boolean screenOwnsBackground = minecraft.screen != null && minecraft.screen.getBackgroundMusic() != null;
         if (screenOwnsBackground && ownedSound != null && !ownedPaused && !suspendedForVanillaScreen) {
-            suspendedForVanillaScreen = MusicChannelPauseBridge.setSoundInstancePaused(
+            suspendedForVanillaScreen = RadioChannelPause.setPaused(
                     minecraft.getSoundManager(), ownedSound, true);
         } else if (!screenOwnsBackground && ownedSound != null && suspendedForVanillaScreen) {
             if (!ownedPaused) {
-                MusicChannelPauseBridge.setSoundInstancePaused(minecraft.getSoundManager(), ownedSound, false);
+                RadioChannelPause.setPaused(minecraft.getSoundManager(), ownedSound, false);
             }
             suspendedForVanillaScreen = false;
         }
@@ -567,6 +568,15 @@ public final class MusicClientForge {
 
         @Override
         public void startTrack(MusicTrack track) {
+            startTrack(track, false);
+        }
+
+        @Override
+        public void startPausedTrack(MusicTrack track) {
+            startTrack(track, true);
+        }
+
+        private void startTrack(MusicTrack track, boolean startsPaused) {
             ResourceLocation fileId = ResourceLocation.tryParse(track.id());
             Sound sourceDefinition = catalog.soundDefinitions().get(track.id());
             if (fileId == null || sourceDefinition == null) {
@@ -574,31 +584,36 @@ public final class MusicClientForge {
                 return;
             }
             stopOwnedPlayback(minecraft);
-            ForgeTrackSound instance = new ForgeTrackSound(fileId, sourceDefinition);
+            ForgeTrackSound instance = new ForgeTrackSound(fileId, sourceDefinition, startsPaused);
             ownedSound = instance;
             ownedTrack = catalog.tracks().stream().filter(candidate -> candidate.id().equals(track.id()))
                     .findFirst().orElse(track);
-            ownedPaused = false;
             minecraft.getSoundManager().play(instance);
+            ownedPaused = startsPaused && minecraft.getSoundManager().isActive(instance);
             LOGGER.info("Started owned background audio file {}", MusicTrackDiagnostics.describe(ownedTrack));
         }
 
         @Override
         public boolean pauseCurrentTrack() {
-            if (ownedSound == null
-                    || !MusicChannelPauseBridge.setSoundInstancePaused(minecraft.getSoundManager(), ownedSound, true)) {
+            if (ownedSound == null) {
                 return false;
             }
-            // PlayerSession reasserts its pause latch every client tick. Keep the
-            // actual channel paused if a screen transition resumed it underneath us.
+            if (ownedPaused) {
+                return true;
+            }
+            if (!RadioChannelPause.setPaused(minecraft.getSoundManager(), ownedSound, true)) {
+                return false;
+            }
             ownedPaused = true;
             return true;
         }
 
         @Override
         public boolean resumeCurrentTrack() {
-            if (ownedSound == null || !ownedPaused
-                    || !MusicChannelPauseBridge.setSoundInstancePaused(minecraft.getSoundManager(), ownedSound, false)) {
+            if (ownedSound == null || !ownedPaused) {
+                return false;
+            }
+            if (!suspendedForVanillaScreen && !RadioChannelPause.setPaused(minecraft.getSoundManager(), ownedSound, false)) {
                 return false;
             }
             ownedPaused = false;
@@ -613,7 +628,10 @@ public final class MusicClientForge {
         MusicPlatform platform = new ForgeMusicPlatform(minecraft);
         if (session.isPlaybackPaused()) {
             AUTOPLAY.pause();
-            session.maintainPausedPlayback(platform);
+            if (minecraft.options.getSoundSourceVolume(SoundSource.MUSIC) > 0.0F
+                    && (minecraft.screen == null || minecraft.screen.getBackgroundMusic() == null)) {
+                session.maintainPausedPlayback(platform);
+            }
             return;
         }
         Optional<MusicTrack> current = platform.currentTrack();
@@ -657,12 +675,13 @@ public final class MusicClientForge {
         suspendedForVanillaScreen = false;
     }
 
-    private static final class ForgeTrackSound extends AbstractSoundInstance {
+    private static final class ForgeTrackSound extends AbstractSoundInstance implements RadioSoundInstance {
         private final Sound fixedFile;
         private final WeighedSoundEvents fixedGroup;
+        private final boolean startsPaused;
         private final AudioPlaybackProgress progress = new AudioPlaybackProgress();
 
-        private ForgeTrackSound(ResourceLocation fileId, Sound sourceDefinition) {
+        private ForgeTrackSound(ResourceLocation fileId, Sound sourceDefinition, boolean startsPaused) {
             super(fileId, SoundSource.MUSIC, RandomSource.create());
             this.fixedFile = new Sound(fileId.toString(), sourceDefinition.getVolume(), sourceDefinition.getPitch(),
                     1, Sound.Type.FILE, sourceDefinition.shouldStream(), sourceDefinition.shouldPreload(),
@@ -670,11 +689,17 @@ public final class MusicClientForge {
             this.fixedGroup = new WeighedSoundEvents(fileId, null);
             this.fixedGroup.addSound(fixedFile);
             this.sound = fixedFile;
+            this.startsPaused = startsPaused;
             this.volume = 1.0F;
             this.pitch = 1.0F;
             this.looping = false;
             this.relative = true;
             this.attenuation = SoundInstance.Attenuation.NONE;
+        }
+
+        @Override
+        public boolean betterRadio$startsPaused() {
+            return startsPaused;
         }
 
         @Override

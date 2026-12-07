@@ -2,6 +2,7 @@ package com.radaeli.betterradio.mixin;
 
 import com.mojang.blaze3d.audio.Channel;
 import com.radaeli.betterradio.client.AudioPlaybackProgress;
+import com.radaeli.betterradio.client.ChannelPauseLock;
 import com.radaeli.betterradio.client.RadioAudioChannel;
 import net.minecraft.client.sounds.AudioStream;
 import org.lwjgl.openal.AL10;
@@ -16,9 +17,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Runs on Minecraft's audio thread. Non-radio channels never query extra OpenAL timing data. */
-@Mixin(value = Channel.class, remap = false)
+@Mixin(Channel.class)
 public abstract class ChannelPlaybackMixin implements RadioAudioChannel {
     @Shadow @Final private int source;
+    @Shadow public abstract void play();
+    @Shadow public abstract void pause();
+    @Shadow public abstract void unpause();
+    @Unique private final ChannelPauseLock betterRadio$pauseLock = new ChannelPauseLock();
     @Unique private AudioPlaybackProgress betterRadio$progress;
     @Unique private double betterRadio$processedSeconds;
     @Unique private double betterRadio$bytesPerSecond;
@@ -27,6 +32,25 @@ public abstract class ChannelPlaybackMixin implements RadioAudioChannel {
     @Override
     public void betterRadio$trackProgress(AudioPlaybackProgress progress) {
         betterRadio$progress = progress;
+    }
+
+    @Override
+    public void betterRadio$setPauseLocked(boolean locked) {
+        betterRadio$pauseLock.setLocked(locked, this::pause, this::play, this::unpause);
+    }
+
+    @Inject(method = "play", at = @At("HEAD"), cancellable = true)
+    private void betterRadio$blockLockedPlay(CallbackInfo ci) {
+        if (betterRadio$pauseLock.interceptPlay()) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "unpause", at = @At("HEAD"), cancellable = true)
+    private void betterRadio$blockLockedUnpause(CallbackInfo ci) {
+        if (betterRadio$pauseLock.interceptUnpause()) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "attachBufferStream", at = @At("HEAD"))
@@ -59,5 +83,6 @@ public abstract class ChannelPlaybackMixin implements RadioAudioChannel {
     @Inject(method = "destroy", at = @At("TAIL"))
     private void betterRadio$clearProgress(CallbackInfo ci) {
         betterRadio$progress = null;
+        betterRadio$pauseLock.reset();
     }
 }

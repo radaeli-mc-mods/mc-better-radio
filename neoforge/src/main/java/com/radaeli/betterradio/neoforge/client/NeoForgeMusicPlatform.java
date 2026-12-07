@@ -1,11 +1,12 @@
 package com.radaeli.betterradio.neoforge.client;
 
 import com.mojang.blaze3d.audio.Channel;
-import com.radaeli.betterradio.music.MusicChannelPauseBridge;
 import com.radaeli.betterradio.music.MusicPlatform;
 import com.radaeli.betterradio.music.MusicTrack;
 import com.radaeli.betterradio.client.AudioPlaybackProgress;
 import com.radaeli.betterradio.client.RadioAudioChannel;
+import com.radaeli.betterradio.client.RadioChannelPause;
+import com.radaeli.betterradio.client.RadioSoundInstance;
 import com.radaeli.betterradio.client.TrackDurationCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
@@ -77,6 +78,15 @@ final class NeoForgeMusicPlatform implements MusicPlatform {
 
     @Override
     public void startTrack(MusicTrack track) {
+        startTrack(track, false);
+    }
+
+    @Override
+    public void startPausedTrack(MusicTrack track) {
+        startTrack(track, true);
+    }
+
+    private void startTrack(MusicTrack track, boolean startsPaused) {
         NeoForgeMusicCatalog.Snapshot catalog = NeoForgeMusicCatalog.collect(minecraft);
         MusicTrack selected = catalog.findTrack(track.id()).orElse(null);
         Sound resolvedFile = catalog.fileEntries().get(track.id());
@@ -91,21 +101,24 @@ final class NeoForgeMusicPlatform implements MusicPlatform {
         }
 
         stopOwnedTrack(minecraft);
-        FixedFileSound sound = new FixedFileSound(resolvedFile, sourceEvent);
+        FixedFileSound sound = new FixedFileSound(resolvedFile, sourceEvent, startsPaused);
         activeSound = sound;
         activeTrack = selected;
         minecraft.getSoundManager().play(sound);
+        pausedByUser = startsPaused && minecraft.getSoundManager().isActive(sound);
     }
 
     @Override
     public boolean pauseCurrentTrack() {
-        if (activeSound == null || !MusicChannelPauseBridge.setSoundInstancePaused(
-                minecraft.getSoundManager(), activeSound, true)) {
+        if (activeSound == null) {
             return false;
         }
-        // Reapply the physical pause while the session's pause latch is active.
-        // Screen transitions can cause Minecraft to resume its audio channel even
-        // though the logical paused state is still set.
+        if (pausedByUser) {
+            return true;
+        }
+        if (!RadioChannelPause.setPaused(minecraft.getSoundManager(), activeSound, true)) {
+            return false;
+        }
         pausedByUser = true;
         return true;
     }
@@ -115,7 +128,7 @@ final class NeoForgeMusicPlatform implements MusicPlatform {
         if (activeSound == null || !pausedByUser) {
             return false;
         }
-        if (!suspendedForVanillaScreen && !MusicChannelPauseBridge.setSoundInstancePaused(
+        if (!suspendedForVanillaScreen && !RadioChannelPause.setPaused(
                 minecraft.getSoundManager(), activeSound, false)) return false;
         pausedByUser = false;
         return true;
@@ -124,11 +137,11 @@ final class NeoForgeMusicPlatform implements MusicPlatform {
     static void updateScreenMusicSuspension(Minecraft minecraft) {
         boolean screenOwnsBackground = minecraft.screen != null && minecraft.screen.getBackgroundMusic() != null;
         if (screenOwnsBackground && activeSound != null && !pausedByUser && !suspendedForVanillaScreen) {
-            suspendedForVanillaScreen = MusicChannelPauseBridge.setSoundInstancePaused(
+            suspendedForVanillaScreen = RadioChannelPause.setPaused(
                     minecraft.getSoundManager(), activeSound, true);
         } else if (!screenOwnsBackground && suspendedForVanillaScreen) {
             if (!pausedByUser) {
-                MusicChannelPauseBridge.setSoundInstancePaused(minecraft.getSoundManager(), activeSound, false);
+                RadioChannelPause.setPaused(minecraft.getSoundManager(), activeSound, false);
             }
             suspendedForVanillaScreen = false;
         }
@@ -207,18 +220,25 @@ final class NeoForgeMusicPlatform implements MusicPlatform {
      * Resolves to the exact selected file, so SoundEngine keeps its sampled volume/pitch and streaming flag.
      * Background playback remains local, non-positional MUSIC and non-looping like vanilla music.
      */
-    private static final class FixedFileSound extends AbstractSoundInstance {
+    private static final class FixedFileSound extends AbstractSoundInstance implements RadioSoundInstance {
         private final ResourceLocation sourceEvent;
         private final Sound fixedFile;
+        private final boolean startsPaused;
         private final AudioPlaybackProgress progress = new AudioPlaybackProgress();
 
-        private FixedFileSound(Sound fixedFile, ResourceLocation sourceEvent) {
+        private FixedFileSound(Sound fixedFile, ResourceLocation sourceEvent, boolean startsPaused) {
             super(sourceEvent, SoundSource.MUSIC, RandomSource.create());
             this.sourceEvent = sourceEvent;
             this.fixedFile = fixedFile;
+            this.startsPaused = startsPaused;
             this.looping = false;
             this.relative = true;
             this.attenuation = SoundInstance.Attenuation.NONE;
+        }
+
+        @Override
+        public boolean betterRadio$startsPaused() {
+            return startsPaused;
         }
 
         @Override

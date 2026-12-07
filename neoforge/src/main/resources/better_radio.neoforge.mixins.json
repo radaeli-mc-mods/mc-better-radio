@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "neoforge.WeighedSoundEventsAccessor",
-    "ChannelPlaybackMixin"
+    "ChannelPlaybackMixin",
+    "SoundManagerAccessor",
+    "SoundEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -375,7 +375,7 @@ public final class PlayerSession {
         }
         if (pausedRestoreRequested && --pausedRestoreCooldown > 0) return;
         resolve(pausedTrack, platform.eligibleTracks()).ifPresent(track -> {
-            platform.startTrack(track);
+            platform.startPausedTrack(track);
             pausedRestoreRequested = true;
             pausedRestoreCooldown = 20;
         });

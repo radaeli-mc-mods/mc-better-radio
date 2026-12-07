@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.1] - 2026-12-07
+
+### Fixed
+
+- Fixed music glitching when opening and closing GUIs while the player is paused.
+
+### Changed
+
+- Bumped minimum version of R-UI Lib to 0.12.0, fixing tooltip issues.
+
 ## [0.3.0] - 2026-11-27
 
 ### Added

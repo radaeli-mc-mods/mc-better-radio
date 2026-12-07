@@ -7,7 +7,9 @@
   "client": [
     "forge.WeighedSoundEventsAccessor",
     "forge.MusicManagerMixin",
-    "ChannelPlaybackMixin"
+    "ChannelPlaybackMixin",
+    "SoundManagerAccessor",
+    "SoundEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1
